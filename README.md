@@ -11,6 +11,8 @@
 以下の URL でそのままブラウザ上でお試しいただけます（サーバー不要・WebAssembly 完結）。
 
 - デモ URL：[https://imaminet.github.io/chibi-tts-mimi/](https://imaminet.github.io/chibi-tts-mimi/)
+- モデル配布（Hugging Face）：[https://huggingface.co/imaminet/chibi-tts-mimi](https://huggingface.co/imaminet/chibi-tts-mimi)
+- X（よみ×みみ）：[https://x.com/yomimimicf](https://x.com/yomimimicf)
 - 対応機能：
   - テキスト入力 & サンプル文ボタン（分数「1/4」・難読語「目論見書」のテスト付き）
   - 読みエンジン切替：`chibi-yomi`（デフォルト・ローカル約 7 MB・外部通信なし） / **`Mecari`**（任意・初回のみ Hugging Face から約 29 MB を取得・キャッシュ）
