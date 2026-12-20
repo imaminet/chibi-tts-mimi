@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>chibi-tts-mimi｜ロボみみ 3.1MB ブラウザ完結 日本語TTSデモ</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="pill">100% ブラウザ内 WASM 推論・サーバー不要</div>
+      <h1>chibi-tts-mimi ライブデモ</h1>
+      <p class="subtitle">3.10MB（int4）/ 5.05MB（int8）の軽量日本語 TTS で、ロボみみがあなたのブラウザ上でしゃべります。</p>
+    </header>
+
+    <section class="grid">
+      <aside class="card mascot-card" id="mascotCard">
+        <div class="status-row">
+          <span class="badge" id="stateBadge">待機中</span>
+          <span class="voice-chip" id="voiceChip">voice: mimi</span>
+        </div>
+        <div class="avatar-wrap" id="avatarWrap">
+          <img src="./assets/robo_mimi.png" alt="ロボみみ" width="224" height="224" />
+        </div>
+        <div class="mascot-name" id="mascotName">ロボみみ</div>
+        <p class="mascot-desc" id="mascotDesc">chibi-tts-mimi int4 (3.10 MB)</p>
+        <canvas id="waveform" width="540" height="108" aria-label="音声波形"></canvas>
+      </aside>
+
+      <div class="card">
+        <label class="field-label" for="textInput">読み上げるテキスト（日本語）</label>
+        <textarea id="textInput" maxlength="400">こんにちは！サーバーなしでブラウザの中だけで動く、3.1メガバイトのロボみみだよっ。なんでも喋らせてみてね。</textarea>
+
+        <div class="samples" aria-label="サンプル文">
+          <button type="button" class="sample-btn" data-text="こんにちは。本日は、サーバーなしで動く軽量な日本語音声合成について分かりやすく解説します。">標準解説</button>
+          <button type="button" class="sample-btn" data-text="2026年12月、ブラウザで動くchibi-ttsは3.1MBの軽さで、RTFx 57倍を記録しました。">数字・英語</button>
+          <button type="button" class="sample-btn" data-text="市場関係者の間では、昨日の終値や今後の金利動向をめぐって見方が分かれています。">ニュース調</button>
+          <button type="button" class="sample-btn" data-text="全体の1/4を占めます。">1/4 分数テスト</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control">
+            <label class="field-label" for="voiceSelect">話者</label>
+            <select id="voiceSelect">
+              <option value="mimi" selected>mimi（ロボみみ）</option>
+              <option value="mio">mio（元モデル）</option>
+              <option value="yamato">yamato（男性声）</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <label class="field-label" for="quantSelect">量子化</label>
+            <select id="quantSelect">
+              <option value="int4" selected>int4（3.10 MB・推奨）</option>
+              <option value="int8">int8（5.05 MB）</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <div class="speed-row">
+              <label class="field-label" for="speedRange" style="margin:0;">話速</label>
+              <span class="speed-val" id="speedValue">1.00x</span>
+            </div>
+            <input id="speedRange" type="range" min="0.7" max="1.4" step="0.05" value="1.0" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="speakBtn">▶ 再生する</button>
+          <button type="button" class="btn btn-secondary" id="downloadBtn" disabled>⬇ WAV保存</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="status-text" id="statusText">初回再生時にモデル（約10MB）を読み込みます。以降はブラウザ内で高速に生成できます。</div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="metric-label">生成時間</div>
+            <div class="metric-value" id="metricGen">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">音声の長さ</div>
+            <div class="metric-value" id="metricDur">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">速度 (RTFx)</div>
+            <div class="metric-value" id="metricRtfx">—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">初回ロード</div>
+            <div class="metric-value" id="metricLoad">—</div>
+          </div>
+        </div>
+
+        <div class="reading-box" id="readingBox" hidden></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        ライセンス：<a href="./LICENSE">Apache-2.0</a> ／ 帰属表記：<a href="./NOTICE">NOTICE</a> ／
+        ベース：<a href="https://github.com/simulacra-inc/chibi-tts" target="_blank" rel="noopener">chibi-tts</a>・
+        <a href="https://github.com/simulacra-inc/chibi-yomi" target="_blank" rel="noopener">chibi-yomi</a>・
+        <a href="https://github.com/simulacra-inc/chibi-runtime" target="_blank" rel="noopener">chibi-runtime</a>
+      </div>
+      <div>
+        利用ガイドライン：実在の人物へのなりすまし・詐欺・誹謗中傷・違法行為・第三者の権利侵害への利用を禁止します。
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

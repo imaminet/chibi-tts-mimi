@@ -1,0 +1,59 @@
+NOTICE
+======
+
+chibi-tts-mimi distributes fine-tuned Japanese text-to-speech model weights
+(adding the "mimi" voice) together with a self-contained browser demo powered
+by WebAssembly.
+
+Modifications in this repository
+--------------------------------
+- Added the "mimi" speaker embedding and fine-tuned weights (1,000 steps,
+  step 110000 -> 111000, phase_noise=0.0 for mimi) starting from
+  simulacra-inc/chibi-tts base weights.
+- Quantized and packaged the checkpoint as GGUF (int4 / int8) for chibi-runtime.
+- Provided a static GitHub Pages demo UI (index.html, app.js, style.css) and
+  original mascot artwork (assets/robo_mimi.png).
+
+Upstream components and licenses
+--------------------------------
+1. simulacra-inc/chibi-tts
+   License: Apache-2.0
+   URL: https://github.com/simulacra-inc/chibi-tts
+   Role: Base TTS architecture, base checkpoint (voices: yamato, mio),
+         and add-voice fine-tuning pipeline.
+
+2. simulacra-inc/chibi-yomi
+   License: Apache-2.0
+   URL: https://github.com/simulacra-inc/chibi-yomi
+   Role: Japanese reading and pitch-accent front-end (chibi-yomi-int4.gguf, words.tsv).
+
+3. simulacra-inc/chibi-runtime
+   License: Apache-2.0
+   URL: https://github.com/simulacra-inc/chibi-runtime
+   Role: Rust/WebAssembly runtime bundled in runtime/ (dist/tts/web, dist/yomi/web, js/).
+
+4. speech.cpp
+   License: MIT
+   URL: https://github.com/Aratako/speech.cpp
+   Role: Local inference engine used to generate teacher audio clips for add-voice.
+
+5. Aratako/Irodori-TTS-v5-Small & dena-ai/Irodori-TTS-v5-Small-PDD-4step (irodori-tts-v5-pdd4)
+   License: MIT
+   URL: https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step
+   Role: Teacher TTS model used to synthesize training utterances for the "mimi" voice.
+
+6. dena-ai/Semantic-DACVAE-Japanese-32dim-Distilled-Decoder (w384-48k)
+   License: MIT
+   URL: https://huggingface.co/dena-ai/Semantic-DACVAE-Japanese-32dim-Distilled-Decoder
+   Role: Distilled 48 kHz audio codec decoder used alongside irodori-tts-v5-pdd4.
+
+7. phasefield-audio/Irodori-TTS-v4.1-Anime (derived from Aratako/Irodori-TTS-v4.1-Small)
+   License: MIT
+   URL: https://huggingface.co/phasefield-audio/Irodori-TTS-v4.1-Anime
+   Role: Reference ecosystem / upstream model family credit.
+
+Ethical notice
+--------------
+Users must respect the ethical guidelines of upstream Irodori-TTS models and
+this repository: do not use these weights or tools for impersonation, fraud,
+defamation, illegal activity, or infringement of any individual's rights.
