@@ -37,6 +37,22 @@
           <button type="button" class="sample-btn" data-text="2026年12月、ブラウザで動くchibi-ttsは3.1MBの軽さで、RTFx 57倍を記録しました。">数字・英語</button>
           <button type="button" class="sample-btn" data-text="市場関係者の間では、昨日の終値や今後の金利動向をめぐって見方が分かれています。">ニュース調</button>
           <button type="button" class="sample-btn" data-text="全体の1/4を占めます。">1/4 分数テスト</button>
+          <button type="button" class="sample-btn" data-text="スマートニュースの株式売り出し届出目論見書で、全体の1/4を確認しました。">難読・分数（目論見書・1/4）</button>
+        </div>
+
+        <div class="reader-section">
+          <span class="field-label">読みエンジン（G2P）</span>
+          <div class="reader-switch" role="radiogroup" aria-label="読みエンジン">
+            <label class="reader-option">
+              <input type="radio" name="readerEngine" value="yomi" checked />
+              <span>chibi-yomi（標準・軽量 7MB）</span>
+            </label>
+            <label class="reader-option">
+              <input type="radio" name="readerEngine" value="mecari" />
+              <span>Mecari（高精度・初回 +29MB）</span>
+            </label>
+          </div>
+          <div class="reader-note" id="readerNote">※ Mecari 選択時のみ Hugging Face（simulacra-inc/mecari-web）と通信し、約 29MB を初回取得・展開します（メモリ使用量が増えるため、スマホでは重めになる場合があります）。既定の chibi-yomi は外部通信なしで軽量に動きます。</div>
         </div>
 
         <div class="controls-grid">

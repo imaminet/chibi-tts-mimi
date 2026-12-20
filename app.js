@@ -40,6 +40,8 @@ const el = {
 const ctx2d = el.waveform.getContext("2d");
 
 let yomiReader = null;
+let mecariReader = null;
+const synths = {};
 const speakers = {};
 let audioCtx = null;
 let currentSource = null;
@@ -108,47 +110,75 @@ async function fetchBytesWithProgress(url, onProgress) {
   return out;
 }
 
-async function ensureModelsLoaded(quant) {
-  if (speakers[quant]) return speakers[quant];
-  const t0 = performance.now();
+function getSelectedReader() {
+  const checked = document.querySelector('input[name="readerEngine"]:checked');
+  return checked ? checked.value : "yomi";
+}
 
-  if (!yomiReader) {
-    setStatus("日本語読みエンジン（chibi-yomi）を読み込み中...", { progress: 12 });
-    const [yomiMod, yomiBytes, wordsText] = await Promise.all([
-      yomiRuntime(),
-      fetchBytesWithProgress(MODELS.yomi, (loaded, total) => {
-        const pct = 12 + (loaded / Math.max(1, total)) * 45;
-        setStatus(`chibi-yomi 読み込み中... ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`, {
-          progress: pct,
-        });
-      }),
-      fetch(MODELS.words).then((r) => {
-        if (!r.ok) throw new Error(`辞書の読み込みに失敗しました (${r.status})`);
-        return r.text();
-      }),
-    ]);
-    place(yomiMod, yomiBytes);
-    yomiReader = yomiMod.Reader.from_reserved();
-    yomiReader.set_dictionary(wordsText);
+async function ensureReaderLoaded(readerKind) {
+  if (readerKind === "mecari") {
+    if (mecariReader) return mecariReader;
+    setStatus("Mecari を初回取得・展開中（約29MB・十数秒かかります）…", { progress: 10 });
+    const { loadMecari } = await import("./runtime/js/mecari.mjs");
+    mecariReader = await loadMecari({
+      progress: (fraction) => {
+        const pct = 10 + Math.max(0, Math.min(1, fraction)) * 52;
+        setStatus(`Mecari を初回取得・展開中（約29MB）… ${Math.round(fraction * 100)}%`, { progress: pct });
+      },
+    });
+    return mecariReader;
   }
 
-  setStatus(`音声モデル（${quant}）を読み込み中...`, { progress: 65 });
-  const [ttsMod, ttsBytes] = await Promise.all([
-    ttsRuntime(),
-    fetchBytesWithProgress(MODELS[quant], (loaded, total) => {
-      const pct = 65 + (loaded / Math.max(1, total)) * 30;
-      setStatus(`chibi-tts-mimi (${quant}) 読み込み中... ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`, {
+  if (yomiReader) return yomiReader;
+  setStatus("日本語読みエンジン（chibi-yomi）を読み込み中...", { progress: 12 });
+  const [yomiMod, yomiBytes, wordsText] = await Promise.all([
+    yomiRuntime(),
+    fetchBytesWithProgress(MODELS.yomi, (loaded, total) => {
+      const pct = 12 + (loaded / Math.max(1, total)) * 45;
+      setStatus(`chibi-yomi 読み込み中... ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`, {
         progress: pct,
       });
     }),
+    fetch(MODELS.words).then((r) => {
+      if (!r.ok) throw new Error(`辞書の読み込みに失敗しました (${r.status})`);
+      return r.text();
+    }),
   ]);
-  place(ttsMod, ttsBytes);
-  const speaker = new Speaker(ttsMod.Synthesizer.from_reserved(), yomiReader);
-  speakers[quant] = speaker;
+  place(yomiMod, yomiBytes);
+  yomiReader = yomiMod.Reader.from_reserved();
+  yomiReader.set_dictionary(wordsText);
+  return yomiReader;
+}
+
+async function ensureModelsLoaded(quant, readerKind) {
+  const key = `${quant}:${readerKind}`;
+  if (speakers[key]) return speakers[key];
+  const t0 = performance.now();
+
+  const reader = await ensureReaderLoaded(readerKind);
+
+  if (!synths[quant]) {
+    setStatus(`音声モデル（${quant}）を読み込み中...`, { progress: 65 });
+    const [ttsMod, ttsBytes] = await Promise.all([
+      ttsRuntime(),
+      fetchBytesWithProgress(MODELS[quant], (loaded, total) => {
+        const pct = 65 + (loaded / Math.max(1, total)) * 30;
+        setStatus(`chibi-tts-mimi (${quant}) 読み込み中... ${(loaded / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`, {
+          progress: pct,
+        });
+      }),
+    ]);
+    place(ttsMod, ttsBytes);
+    synths[quant] = ttsMod.Synthesizer.from_reserved();
+  }
+
+  const speaker = new Speaker(synths[quant], reader);
+  speakers[key] = speaker;
 
   const loadSec = (performance.now() - t0) / 1000;
   el.metricLoad.textContent = `${loadSec.toFixed(2)} 秒`;
-  setStatus(`準備完了！（${MODEL_LABELS[quant]}）`, { progress: 100 });
+  const readerLabel = readerKind === "mecari" ? "Mecari" : "chibi-yomi";
+  setStatus(`準備完了！（${MODEL_LABELS[quant]} / ${readerLabel}）`, { progress: 100 });
   setSpeakingState("ready", "準備OK");
   return speaker;
 }
@@ -196,7 +226,7 @@ function stopPlayback() {
     rafId = null;
   }
   drawIdleWave();
-  if (speakers[el.quantSelect.value]) {
+  if (speakers[`${el.quantSelect.value}:${getSelectedReader()}`]) {
     setSpeakingState("ready", "準備OK");
   } else {
     setSpeakingState("idle", "待機中");
@@ -288,14 +318,16 @@ async function handleSpeak() {
   const quant = el.quantSelect.value;
   const voice = el.voiceSelect.value;
   const speed = Number(el.speedRange.value);
+  const readerKind = getSelectedReader();
+  const readerLabel = readerKind === "mecari" ? "Mecari" : "chibi-yomi";
 
   el.speakBtn.disabled = true;
   el.voiceChip.textContent = `voice: ${voice}`;
   el.mascotDesc.textContent = MODEL_LABELS[quant];
 
   try {
-    const speaker = await ensureModelsLoaded(quant);
-    setStatus("音声を生成中...");
+    const speaker = await ensureModelsLoaded(quant, readerKind);
+    setStatus(`音声を生成中...（${readerLabel}）`);
     await new Promise((r) => setTimeout(r, 16));
 
     const t0 = performance.now();
@@ -309,20 +341,29 @@ async function handleSpeak() {
     el.metricRtfx.textContent = `${rtfx.toFixed(1)}x`;
 
     try {
-      const readInfo = JSON.parse(yomiReader.read(text.normalize("NFKC").trim()));
-      if (readInfo.reading) {
-        el.readingBox.hidden = false;
-        el.readingBox.textContent = `chibi-yomi 読み：${readInfo.reading}`;
+      const normalized = text.normalize("NFKC").trim();
+      if (readerKind === "mecari" && mecariReader) {
+        const reading = mecariReader.reading(normalized);
+        if (reading) {
+          el.readingBox.hidden = false;
+          el.readingBox.textContent = `Mecari 読み：${reading}`;
+        }
+      } else if (yomiReader) {
+        const readInfo = JSON.parse(yomiReader.read(normalized));
+        if (readInfo.reading) {
+          el.readingBox.hidden = false;
+          el.readingBox.textContent = `chibi-yomi 読み：${readInfo.reading}`;
+        }
       }
     } catch {
       el.readingBox.hidden = true;
     }
 
     lastWavBlob = encodeWavBlob(res.audio, res.sampleRate);
-    lastFileName = `chibi_tts_${voice}_${quant}.wav`;
+    lastFileName = `chibi_tts_${voice}_${quant}_${readerKind}.wav`;
     el.downloadBtn.disabled = false;
 
-    setStatus(`再生中（${voice} / ${quant} / ${speed.toFixed(2)}x）`, { progress: 100 });
+    setStatus(`再生中（${voice} / ${quant} / ${readerLabel} / ${speed.toFixed(2)}x）`, { progress: 100 });
     playWithVisualizer(res.audio, res.sampleRate);
   } catch (err) {
     console.error(err);

@@ -208,7 +208,68 @@ textarea#textInput:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 10px 0 16px;
+  margin: 10px 0 14px;
+}
+
+.reader-section {
+  margin-bottom: 14px;
+}
+
+.reader-section .field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #dbeafe;
+}
+
+.reader-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .reader-switch {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reader-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(82, 114, 168, 0.45);
+  background: rgba(10, 17, 34, 0.78);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.reader-option:hover {
+  border-color: rgba(0, 212, 255, 0.55);
+}
+
+.reader-option:has(input:checked) {
+  border-color: var(--cyan);
+  background: rgba(0, 212, 255, 0.14);
+  color: #e0f9ff;
+}
+
+.reader-option input[type="radio"] {
+  accent-color: var(--cyan);
+  margin: 0;
+}
+
+.reader-note {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 .sample-btn {

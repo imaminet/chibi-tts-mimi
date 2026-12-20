@@ -52,6 +52,13 @@ Upstream components and licenses
    URL: https://huggingface.co/phasefield-audio/Irodori-TTS-v4.1-Anime
    Role: Reference ecosystem / upstream model family credit.
 
+8. google/mecari (via simulacra-inc/mecari-web)
+   License: Apache-2.0
+   URL: https://github.com/google/mecari
+   Role: Optional Japanese pronunciation and pitch-accent predictor loaded on demand
+         from Hugging Face when the user switches the reader engine to Mecari
+         (model weights are not bundled in this repository).
+
 Ethical notice
 --------------
 Users must respect the ethical guidelines of upstream Irodori-TTS models and
